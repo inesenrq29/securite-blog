@@ -57,6 +57,7 @@ class ArticleController extends Controller
 
     public function edit()
     {
+    
         if (empty($_SESSION['user'])) {
             set_flash('error', 'Vous devez être connecté.');
             header(REDIRECT_HEADER . base_url('auth/login'));
@@ -72,6 +73,13 @@ class ArticleController extends Controller
 
         $article = new Article();
         $data = $article->find($id);
+
+        
+        if ($_SESSION['user']['role'] !== 'admin' && (int) $_SESSION['user']['id'] !== (int) $data['user_id']) {
+            set_flash('error', 'Vous devez être administrateur ou être auteur de cet article.');
+            header(REDIRECT_HEADER . base_url());
+            exit;
+        }
 
         if (!$data) {
             set_flash('error', 'Article inexistant.');
